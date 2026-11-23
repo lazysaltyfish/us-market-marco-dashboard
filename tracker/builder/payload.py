@@ -268,8 +268,11 @@ def _read_indicator_series_map(conn: sqlite3.Connection, indicator_id: str) -> d
 
 
 def _compute_recessions_from_db(conn: sqlite3.Connection) -> list[dict[str, str]]:
-    usrec = db.read_series(conn, "FRED.USREC", start="1985-01-01")
-    return recession_bands(usrec)
+    rows = conn.execute(
+        "SELECT obs_date, value FROM observations "
+        "WHERE series_id = 'FRED.USREC' AND obs_date >= '1985-01-01' ORDER BY obs_date ASC"
+    ).fetchall()
+    return recession_bands([(str(r[0]), float(r[1])) for r in rows])
 
 
 def _extract_validation_summary(conn: sqlite3.Connection) -> dict[str, Any]:

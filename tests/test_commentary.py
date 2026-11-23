@@ -10,6 +10,7 @@ import yaml
 from tracker.builder.commentary_loader import (
     BARE_DECIMAL_RE,
     CommentaryError,
+    compute_spx_fwd,
     extract_placeholders,
     load_commentary,
     load_events,
@@ -147,3 +148,23 @@ def test_match_nearest_event_window():
     eid_far, label_far = match_nearest_event("1995-01-15", events, max_days=120)
     assert eid_far is None
     assert label_far is None
+
+
+def test_synthetic_compute_spx_fwd_month_end_clamping_and_bounds():
+    assert compute_spx_fwd([], "2020-01-31", 1) is None
+
+    spx = [
+        ("2020-01-31", 100.0),
+        ("2020-02-28", 105.0),
+        ("2020-03-02", 110.0),
+        ("2021-01-29", 120.0),
+        ("2021-03-01", 132.0),
+    ]
+    # 2020-01-31 + 1m -> 2020-02-29 (leap year) -> first trading day >= 2020-02-29 is 2020-03-02 (110.0)
+    assert compute_spx_fwd(spx, "2020-01-31", 1) == 10.0
+    # 2021-01-31 + 1m -> 2021-02-28 (non-leap) -> start as-of 2021-01-29 (120.0), end 2021-03-01 (132.0)
+    assert compute_spx_fwd(spx, "2021-01-31", 1) == 10.0
+    # Target beyond series end -> None
+    assert compute_spx_fwd(spx, "2021-01-31", 3) is None
+    # Base date before series start -> None
+    assert compute_spx_fwd(spx, "2019-12-31", 1) is None

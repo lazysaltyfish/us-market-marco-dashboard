@@ -2,13 +2,24 @@
 
 from __future__ import annotations
 
+import json
 import math
+import sqlite3
 from pathlib import Path
 
 import pytest
 
-from tracker.builder.payload import INDICATOR_META, assemble_all_payloads, build_synthesis, dumps_json
+from tracker import db
+from tracker.builder.payload import (
+    INDICATOR_META,
+    _compute_recessions_from_db,
+    _extract_validation_summary,
+    assemble_all_payloads,
+    build_synthesis,
+    dumps_json,
+)
 from tracker.builder.schema_check import SchemaValidationError, assert_valid, validate_json
+from tracker.indicators.benchmark import recession_bands
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 SCHEMA_DIR = Path(__file__).resolve().parents[1] / "schemas"
@@ -169,3 +180,46 @@ def test_real_seed_payload_details_and_size_budget(computed_payloads):
             assert rev["auto"]["value"] is not None
             assert rev["auto"]["spx_close"] is not None
             assert set(rev["auto"]["spx_fwd"].keys()) == {"3m", "6m", "12m", "24m"}
+
+
+def test_recessions_from_db_matches_benchmark_and_works_without_row_factory(tmp_db):
+    expected = recession_bands(db.read_series(tmp_db, "FRED.USREC", start="1985-01-01"))
+    assert _compute_recessions_from_db(tmp_db) == expected
+
+    # Verify plain sqlite3.connect (row_factory=None) also works cleanly
+    db_file = tmp_db.execute("PRAGMA database_list").fetchone()[2]
+    plain_conn = sqlite3.connect(db_file)
+    try:
+        assert plain_conn.row_factory is None
+        assert _compute_recessions_from_db(plain_conn) == expected
+    finally:
+        plain_conn.close()
+
+
+def test_synthetic_extract_validation_summary_warn_gates_and_dedup(empty_db):
+    assert _extract_validation_summary(empty_db) == {"ok": False, "at": None, "warnings": []}
+
+    report = {
+        "ok": True,
+        "warnings": ["G7: series stale", "G7: series stale"],
+        "gates": [
+            {"gate": "G1", "ok": True, "severity": "fail", "details": []},
+            {
+                "gate": "G7",
+                "ok": True,
+                "severity": "warn",
+                "details": ["G7: series stale", "extra detail without prefix"],
+            },
+        ],
+    }
+    with empty_db:
+        empty_db.execute(
+            "INSERT INTO validation_runs (at, ok, report_json) VALUES (?, 1, ?)",
+            ("2026-11-23T00:00:00Z", json.dumps(report)),
+        )
+    summary = _extract_validation_summary(empty_db)
+    assert summary == {
+        "ok": True,
+        "at": "2026-11-23T00:00:00Z",
+        "warnings": ["G7: series stale", "G7: extra detail without prefix"],
+    }
