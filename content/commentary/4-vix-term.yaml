@@ -1,0 +1,59 @@
+indicator_id: 4-vix-term
+event_ids:
+  - lehman
+  - us_downgrade_2011
+  - volmageddon_2018
+  - qt_panic_2018
+  - covid_bottom
+  - yen_carry_2024
+  - tariff_2025
+guide:
+  what_zh: "CBOE VIX 衡量标普 500 未来 30 天隐含波动率，VIX3M 衡量未来 3 个月隐含波动率；二者比值 VIX / VIX3M 刻画恐慌情绪的期限结构。常态市场为升水结构（Contango，比值 < 1.00），极端恐慌时近月对冲需求井喷导致期限倒挂（Backwardation，比值 > 1.00）。"
+  why_zh: "单纯买在高 VIX 极易在风暴眼中被继续砸穿；而 VIX / VIX3M 期限结构捕捉的是“急跌恐慌何时退潮”。当比值先向上冲破 1.05 进入倒挂蓄能区、随后重新收盘回落跌破 1.00 恢复常态升水时，往往标志着短期强平踩踏与对冲恐慌告一段落，历史上构成高胜率的右侧波段洗盘买点。"
+  how_zh:
+    - "两步右侧狙击纪律：Step 1 比值 ≥ 1.05 亮起【倒挂蓄能】灯——进入盯盘战备状态但严禁在极端倒挂拉升期盲目抢跑；Step 2 比值从蓄能状态回落并收盘 < 1.00 亮起【破 1 击球】灯——触发右侧洗盘买点。"
+    - "当 VIX 长期跌破 13 进入极度平静区时，期权对冲成本处于谷底，需警惕低波动环境下的突发流动性闪崩。"
+    - "对照下方 2008 年至今全部历史洗盘信号的 1M / 3M / 6M / 12M 标普胜率表，结合大周期估值（#0/#1）决定本轮右侧博弈的仓位级别（波段反弹 vs 长线重仓）。"
+  blind_spots_zh:
+    - "结构性大熊市中的“假退潮”风险：在 2008 年次贷与 2022 年慢熊下跌途中，VIX 期限结构多次破 1 触发短线反弹后，市场仍受基本面恶化拖累创出新低；因此该指标定位为波段右侧狙击手，大仓位抄底须与 #3 高收益债 OAS 或 #1 ECY 协同。"
+    - "2022 年阴跌型熊市呈现“温水煮青蛙”特征，VIX 全年少有突破 40 的极值脉冲，单靠极端恐慌抄底容易钝化。"
+    - "VIX3M 历史由 FRED VXVCLS（2007-12 起）与 CBOE VIX3M（2009-09 起）无缝拼接，2007 年底前仅展示 VIX 单线。"
+current_note_zh: ""
+reviews:
+  - event_id: lehman
+    date: "2008-10-24"
+    signal_type: watch_warning
+    headline_zh: "次贷风暴眼创期限倒挂历史极值：VIX/VIX3M 飙至 {{value}}"
+    body_zh: "雷曼破产引爆全球金融去杠杆踩踏，{{date}} 当日近月恐慌 VIX 飙至 {{metric:vix}}（远月 VIX3M {{metric:vix3m}}），期限比值录得全历史最高倒挂 {{value}}；当日标普收于 {{spx_close}}，此时仍深陷倒挂蓄能风暴眼而非破临界线买点，此后 3 个月标普继续走低 {{spx_fwd_3m}}%。"
+    tags: ["极端倒挂", "风暴眼", "勿接飞刀"]
+    user_notes_zh:
+      - "生存铁律：期限比值越是剧烈倒挂，越说明机构正在不计成本抢购近月保护，此时只做右侧观察备战、绝不在倒挂峰值处硬接。"
+  - event_id: volmageddon_2018
+    date: "2018-02-05"
+    signal_type: lesson
+    headline_zh: "波动率末日闪崩复盘：比值单日脉冲至 {{value}}"
+    body_zh: "2018 年初低波动环境下堆积了巨量做空波动率策略，通胀数据触发回调引发反向波动率产品连环爆仓，{{date}} 当日 VIX 跳升至 {{metric:vix}}、比值冲至 {{value}}，标普收于 {{spx_close}}；待恐慌退潮破临界线后再右侧介入可规避次日剧烈余震，此后 6 个月标普修复 {{spx_fwd_6m}}%。"
+    tags: ["结构性踩踏", "低波反噬", "右侧耐心"]
+    user_notes_zh: []
+  - event_id: covid_bottom
+    date: "2020-03-16"
+    signal_type: watch_warning
+    headline_zh: "新冠流动性熔断创 VIX 收盘极值 {{metric:vix}}，比值 {{value}}"
+    body_zh: "全球疫情封锁叠加股债双杀流动性挤兑，{{date}} 当日 VIX 创下收盘历史最高纪录 {{metric:vix}}（VIX3M 为 {{metric:vix3m}}），期限比值高企 {{value}}、标普跌至 {{spx_close}}；尽管恐慌已近顶点，按两步纪律仍需等待后续回落破临界线确认右侧出清，此后 12 个月标普大涨 {{spx_fwd_12m}}%。"
+    tags: ["VIX历史极值", "熔断蓄能", "疫情深坑"]
+    user_notes_zh: []
+  - event_id: tariff_2025
+    date: "2025-04-25"
+    signal_type: bottom_fish
+    headline_zh: "关税冲击洗盘后的教科书右侧买点：比值破临界线至 {{value}}"
+    body_zh: "经历四月初关税冲击急跌与深度期限倒挂蓄能后，市场恐慌情绪迅速出清，{{date}} 当日 VIX 回落至 {{metric:vix}}（VIX3M {{metric:vix3m}}），比值重新收盘跌破临界线至 {{value}} 触发右侧洗盘买点；当日标普 {{spx_close}}，此后 6 个月上涨 {{spx_fwd_6m}}%，12 个月上涨 {{spx_fwd_12m}}%。"
+    tags: ["右侧洗盘", "破1击球", "高胜率波段"]
+    user_notes_zh:
+      - "经典范例：急跌事件冲击后等待倒挂完全修复至升水结构再动手，既避开了最恐慌的左侧剧震，又完整抓住了修复主升浪。"
+  - event_id: null
+    date: "2026-11-20"
+    signal_type: watch_warning
+    headline_zh: "当期恐慌倒挂蓄能盯盘：比值冲至 {{value}}（VIX {{metric:vix}}）"
+    body_zh: "截至 {{date}}，近月 VIX 急升至 {{metric:vix}}、远月 VIX3M 为 {{metric:vix3m}}，期限比值跃升至 {{value}}（历史分位第 {{pct}}%），进入倒挂蓄能备战区；当日标普收于 {{spx_close}}，且同时存在高估值与杠杆逃顶信号共振，须严守右侧纪律，等待收盘回落破临界线后再评估仓位级别。"
+    tags: ["当期盯盘", "倒挂蓄能", "严守纪律"]
+    user_notes_zh: []

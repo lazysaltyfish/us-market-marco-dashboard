@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="usmt-build" content="__BUILD_ID__">
+  <meta name="description" content="美股宏观抄底逃顶观测台 — 2000年至今七大宏观牛熊周期指标复盘与极值监测">
+  <title>美股宏观抄底逃顶观测台</title>
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=__BUILD_ID__">
+  <link rel="stylesheet" href="./assets/css/layout.css?v=__BUILD_ID__">
+  <link rel="stylesheet" href="./assets/css/views.css?v=__BUILD_ID__">
+  <script defer src="./assets/vendor/echarts/echarts.min.js?v=__BUILD_ID__"></script>
+  <script defer src="./assets/js/formatters.js?v=__BUILD_ID__"></script>
+  <script defer src="./assets/js/data-loader.js?v=__BUILD_ID__"></script>
+  <script defer src="./assets/js/sparkline-svg.js?v=__BUILD_ID__"></script>
+  <script defer src="./assets/js/chart-helpers.js?v=__BUILD_ID__"></script>
+  <script defer src="./assets/js/shared-panels.js?v=__BUILD_ID__"></script>
+  <script defer src="./assets/js/views/view-0-buffett.js?v=__BUILD_ID__"></script>
+  <script defer src="./assets/js/views/view-1-shiller-ecy.js?v=__BUILD_ID__"></script>
+  <script defer src="./assets/js/views/view-2-yield-curve.js?v=__BUILD_ID__"></script>
+  <script defer src="./assets/js/views/view-3-hy-oas.js?v=__BUILD_ID__"></script>
+  <script defer src="./assets/js/views/view-4-vix-term.js?v=__BUILD_ID__"></script>
+  <script defer src="./assets/js/views/view-5-net-liquidity.js?v=__BUILD_ID__"></script>
+  <script defer src="./assets/js/views/view-6-margin-debt.js?v=__BUILD_ID__"></script>
+  <script defer src="./assets/js/app.js?v=__BUILD_ID__"></script>
+</head>
+<body>
+  <noscript>
+    <div class="noscript-banner">
+      本观测台需要启用浏览器 JavaScript 以加载本地离线数据并渲染交互式宏观周期图表。所有数据与脚本均本地托管，不向任何外部服务器发送请求。
+    </div>
+  </noscript>
+
+  <div class="page-shell">
+    <header id="app-header" class="app-header">
+      <div class="header-top">
+        <div class="brand-block">
+          <div class="brand-kicker">US EQUITY MACRO CYCLE OBSERVATORY · 2000–至今</div>
+          <h1 class="brand-title">美股宏观抄底逃顶观测台</h1>
+        </div>
+
+        <div class="header-actions" role="toolbar" aria-label="视图偏好开关">
+          <button type="button" id="toggle-spx" class="tool-toggle" aria-pressed="true" title="在主图表叠加 S&amp;P 500 指数参考线（对数轴）">
+            <span class="tool-dot tool-dot-spx" aria-hidden="true"></span>
+            <span>叠加 S&amp;P 500</span>
+          </button>
+          <button type="button" id="toggle-events" class="tool-toggle" aria-pressed="true" title="显示或隐藏历次重大牛熊事件图钉">
+            <span class="tool-dot tool-dot-evt" aria-hidden="true"></span>
+            <span>历史事件针</span>
+          </button>
+          <button type="button" id="toggle-theme" class="tool-toggle tool-theme" aria-label="切换浅色或深色主题" title="切换研报浅色 / 终端深色主题">
+            <span class="theme-glyph" aria-hidden="true">◐</span>
+            <span id="theme-label">深色终端</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="synthesis-banner" class="synthesis-banner" aria-live="polite">
+        <div class="synthesis-loading">正在读取本地宏观周期全景数据…</div>
+      </div>
+    </header>
+
+    <div id="mobile-sticky-bar" class="mobile-sticky-bar" hidden>
+      <label class="sr-only" for="mobile-view-select">切换宏观指标</label>
+      <select id="mobile-view-select" class="mobile-view-select"></select>
+      <span id="mobile-view-badge" class="signal-badge"></span>
+    </div>
+
+    <nav class="card-strip-wrap" aria-label="七大宏观周期指标导航">
+      <div id="card-strip" class="card-strip" role="tablist" aria-label="宏观指标切换卡片">
+        <div class="card-skeleton"></div>
+        <div class="card-skeleton"></div>
+        <div class="card-skeleton"></div>
+        <div class="card-skeleton"></div>
+        <div class="card-skeleton"></div>
+        <div class="card-skeleton"></div>
+        <div class="card-skeleton"></div>
+      </div>
+      <div class="card-strip-hint" aria-hidden="true">
+        <span>快捷键：<kbd>1</kbd>–<kbd>7</kbd> 直达指标 · <kbd>←</kbd><kbd>→</kbd> 切换</span>
+      </div>
+    </nav>
+
+    <main id="stage" class="stage" role="tabpanel" tabindex="-1">
+      <div id="error-banner" class="error-banner" hidden role="alert"></div>
+
+      <section id="view-head" class="view-head" aria-live="polite"></section>
+      <section id="view-widget" class="view-widget"></section>
+      <section id="view-controls" class="view-controls"></section>
+
+      <div class="chart-frame">
+        <div id="view-chart" class="view-chart" aria-label="指标交互式历史周期图表"></div>
+      </div>
+
+      <section id="view-extra" class="view-extra" hidden></section>
+    </main>
+
+    <section id="panel-guide" class="spine-section" aria-label="指标百科与实战判读指南"></section>
+    <section id="panel-extremes" class="spine-section" aria-label="对应历史时刻极值对照表"></section>
+    <section id="panel-reviews" class="spine-section" aria-label="结构化历史复盘点评时间轴"></section>
+
+    <footer id="app-footer" class="app-footer"></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+indicator_id: 5-net-liquidity
+event_ids:
+  - gfc_bottom
+  - qt_panic_2018
+  - covid_bottom
+  - peak_2021
+  - bottom_2022
+  - svb_2023
+guide:
+  what_zh: "美联储净流动性（Net Liquidity = WALCL − TGA − ON RRP）衡量央行资产负债表实际流入金融体系的边际准备金水位：从美联储总资产（WALCL）中扣除锁在财政部一般账户（TGA）与货币基金隔夜逆回购（ON RRP）里的“沉淀水池”。"
+  why_zh: "自 2008 年量化宽松时代开启以来，美元基础流动性成为美股中期波段（3–12 个月）的“水源总阀门”。即便美联储处于缩表（QT）通道，只要 ON RRP 持续释放回流市场或 TGA 支出消耗，实际净流动性仍可保持充裕甚至扩张，从而解释了许多看似违背利率直觉的股市强韧期。"
+  how_zh:
+    - "追踪 13 周净流动性变化（13W Δ）：显著扩张（> +$150B）代表风险资产顺风注水，剧烈收缩（< −$150B）代表抽水承压、警惕中期回调。"
+    - "牢记分项方向反转逻辑：WALCL 上升 = 注水 ↑；而 TGA 上升（财政部发债吸纳现金）或 ON RRP 上升（资金回流央行逆回购）= 从市场抽水 ↓；反之 TGA 支出与 ON RRP 消耗 = 向市场注水 ↑。"
+    - "重点关注债务上限解决后的 TGA 重建潮、季末缴税日抽水，以及 ON RRP 耗尽后 QT 缩表对银行准备金的直接挤压。"
+  blind_spots_zh:
+    - "现代水力学体制主要适用于 2008 年 QE 之后（尤其 2014 年 ON RRP 机制常态化以来）；更早期图表历史仅作背景参照，不宜线性外推。"
+    - "净流动性只衡量美国央行口径的美元基础水池，未涵盖全球其他主要央行（日欧中）流动性、商业银行信贷派生与离岸美元套息杠杆。"
+    - "股市短期趋势还会受到企业盈利周期与估值水位驱动，当净流动性进入横盘平稳区（±$150B 内）时，主导权交还给盈利与利率。"
+current_note_zh: ""
+reviews:
+  - event_id: gfc_bottom
+    date: "2008-12-31"
+    signal_type: bottom_fish
+    headline_zh: "首轮量化宽松打破信用冻结：净流动性骤增至 {{value}} 十亿美元"
+    body_zh: "次贷危机爆发后美联储迅速启动首轮资产购买与紧急流动性便利，至 {{date}} 联储总资产扩张至 {{metric:walcl_b}} 十亿美元，扣除 TGA（{{metric:tga_b}} 十亿美元）后净流动性跃升至 {{value}} 十亿美元；水源先行扭转了系统性通缩螺旋，当日标普 {{spx_close}}，此后 12 个月上涨 {{spx_fwd_12m}}%。"
+    tags: ["QE1启幕", "央行托底", "流动性拐点"]
+    user_notes_zh: []
+  - event_id: covid_bottom
+    date: "2020-03-25"
+    signal_type: bottom_fish
+    headline_zh: "无限 QE 天量注水：净流动性单周飙至 {{value}} 十亿美元"
+    body_zh: "面对新冠疫情触发的全市场美元挤兑，美联储宣布开放式无限量购债并重开各项信贷工具，{{date}} 当周总资产急扩至 {{metric:walcl_b}} 十亿美元，净流动性飙升至 {{value}} 十亿美元；天量底水直接终结股市崩跌，当日标普 {{spx_close}}，此后 12 个月大涨 {{spx_fwd_12m}}%。"
+    tags: ["无限QE", "紧急注水", "流动性大底"]
+    user_notes_zh: []
+  - event_id: peak_2021
+    date: "2021-09-15"
+    signal_type: top_escape
+    headline_zh: "净流动性历史见顶 {{value}} 十亿美元，领先大盘拐头"
+    body_zh: "2021 年秋季联储总资产虽仍在高点（{{metric:walcl_b}} 十亿美元），但货币基金涌入隔夜逆回购（ON RRP 升至 {{metric:rrp_b}} 十亿美元）开始大举吸收过剩流动性，令净流动性于 {{date}} 触及全历史峰值 {{value}} 十亿美元并率先掉头向下；随后 2022 年全面抽水杀估值，当日标普 {{spx_close}}，后 12 个月回撤 {{spx_fwd_12m}}%。"
+    tags: ["水源见顶", "逆回购抽水", "领先指标"]
+    user_notes_zh:
+      - "核心发现：不能只看美联储总资产表面数字，2021 年末总资产还在缓升，但剔除 ON RRP 后的净流动性早已提前数月见顶。"
+  - event_id: bottom_2022
+    date: "2022-12-28"
+    signal_type: lesson
+    headline_zh: "ON RRP 蓄满 {{metric:rrp_b}} 十亿美元：解释为何 QT 期间股市仍大涨"
+    body_zh: "2022 年底净流动性回落至 {{value}} 十亿美元，而 ON RRP 蓄水池飙升至 {{metric:rrp_b}} 十亿美元的超高水位；随后两年美联储虽持续缩表，但货币基金源源不断从 ON RRP 释放资金购买短债，成功对冲了 QT 抽水，印证了观察三水池净额的威力——此后 12 个月标普涨 {{spx_fwd_12m}}%，24 个月涨 {{spx_fwd_24m}}%。"
+    tags: ["逆回购海绵", "QT对冲", "水力学复盘"]
+    user_notes_zh: []
+  - event_id: svb_2023
+    date: "2023-03-15"
+    signal_type: bottom_fish
+    headline_zh: "硅谷银行事件触发紧急扩表：净流动性回升至 {{value}} 十亿美元"
+    body_zh: "区域银行挤兑风波爆发后，美联储迅速推出 BTFP 银行定期融资计划，令 {{date}} 当周总资产回升至 {{metric:walcl_b}} 十亿美元、净流动性弹升至 {{value}} 十亿美元，短线流动性注入迅速安抚风险偏好并开启人工智能主升浪；当日标普 {{spx_close}}，此后 12 个月上涨 {{spx_fwd_12m}}%。"
+    tags: ["BTFP救援", "危机注水", "中期转强"]
+    user_notes_zh: []

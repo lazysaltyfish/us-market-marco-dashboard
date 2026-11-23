@@ -1,0 +1,797 @@
+/* ==========================================================================
+   US Market Macro Observatory — Bespoke Per-Indicator Widget Styles (#0–#6)
+   ========================================================================== */
+
+.widget-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.widget-grid-asymm {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.widget-card {
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  min-width: 0;
+}
+
+.widget-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.widget-card-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+
+.widget-card-note {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* Shared Gauge / Ruler Primitives */
+.meter-track {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  overflow: visible;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.meter-needle {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--text-primary);
+  box-shadow: 0 0 0 2px var(--bg-surface);
+  transform: translateX(-50%);
+}
+
+.meter-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   #0 Buffett Indicator — Dual Ruler & Market Cap / GDP Scissors
+   ========================================================================== */
+
+.buffett-rulers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ruler-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ruler-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.ruler-label {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.ruler-val {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.sigma-track {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: linear-gradient(
+    90deg,
+    var(--state-bottom-bg) 0%,
+    var(--state-bottom-bg) 16.6%,
+    var(--bg-subtle) 16.6%,
+    var(--bg-subtle) 83.3%,
+    var(--state-top-bg) 83.3%,
+    var(--state-top-bg) 100%
+  );
+}
+
+.sigma-zero-tick {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--border-strong);
+}
+
+.pct-track {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: linear-gradient(
+    90deg,
+    var(--state-bottom-bg) 0%,
+    var(--bg-subtle) 35%,
+    var(--state-watch-bg) 75%,
+    var(--state-top-bg) 100%
+  );
+}
+
+.scissors-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scissors-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.scissors-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.79rem;
+}
+
+.scissors-bar-bg {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.scissors-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.scissors-bar-cap {
+  background: var(--series-primary);
+}
+
+.scissors-bar-gdp {
+  background: var(--series-secondary);
+}
+
+.scissors-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-hairline);
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   #1 Shiller ECY — Yield Tug-of-War Equation Bar & Provisional Badge
+   ========================================================================== */
+
+.ecy-equation-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ecy-equation-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.15fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.ecy-term {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ecy-term-result {
+  background: var(--bg-subtle);
+  border-color: var(--border-active);
+}
+
+.ecy-term-label {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.ecy-term-val {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ecy-term-sub {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.ecy-op {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.ecy-tug-track {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+}
+
+.ecy-zone-bubble {
+  background: var(--state-top-bg);
+}
+
+.ecy-zone-thin {
+  background: var(--state-watch-bg);
+}
+
+.ecy-zone-normal {
+  background: var(--bg-subtle);
+}
+
+.ecy-zone-cheap {
+  background: var(--state-bottom-bg);
+}
+
+.ecy-tug-wrap {
+  position: relative;
+}
+
+.ecy-provisional-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--state-watch-bg);
+  border: 1px solid var(--state-watch-border);
+  color: var(--state-watch-fg);
+  font-size: 0.78rem;
+}
+
+.ecy-extra-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.ecy-extra-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   #2 Yield Curve — 4-Stage Cycle Stepper & Episode Chips
+   ========================================================================== */
+
+.yc-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.yc-step {
+  position: relative;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  opacity: 0.68;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.yc-step.is-active {
+  opacity: 1;
+  border-width: 2px;
+  border-color: var(--border-active);
+  background: var(--bg-elevated);
+}
+
+.yc-step.is-active.yc-step-3 {
+  border-color: var(--state-watch-fg);
+  background: var(--state-watch-bg);
+}
+
+.yc-step.is-active.yc-step-4 {
+  border-color: var(--state-top-fg);
+  background: var(--state-top-bg);
+}
+
+.yc-step-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.yc-step.is-active.yc-step-3 .yc-step-num,
+.yc-step.is-active.yc-step-3 .yc-step-name {
+  color: var(--state-watch-fg);
+}
+
+.yc-step.is-active.yc-step-4 .yc-step-num,
+.yc-step.is-active.yc-step-4 .yc-step-name {
+  color: var(--state-top-fg);
+}
+
+.yc-step-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.yc-step-desc {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.yc-chips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.metric-chip {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metric-chip-label {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+}
+
+.metric-chip-val {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.metric-chip-sub {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   #3 High-Yield OAS — Non-Linear 4-Segment Credit Spectrum & Turn Radar
+   ========================================================================== */
+
+.oas-spectrum-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22% 24% 24% 30%;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+}
+
+.oas-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.oas-seg-complacent {
+  background: var(--state-watch-bg);
+  color: var(--state-watch-fg);
+}
+
+.oas-seg-normal {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.oas-seg-stress {
+  background: var(--state-top-bg);
+  color: var(--state-top-fg);
+}
+
+.oas-seg-crisis {
+  background: var(--state-bottom-bg);
+  color: var(--state-bottom-fg);
+}
+
+.oas-spectrum-wrap {
+  position: relative;
+  padding-top: 8px;
+  padding-bottom: 4px;
+}
+
+.oas-needle {
+  position: absolute;
+  top: 2px;
+  width: 4px;
+  height: 40px;
+  border-radius: 2px;
+  background: var(--text-primary);
+  box-shadow: 0 0 0 2px var(--bg-surface);
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.oas-radar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* ==========================================================================
+   #4 VIX Term Structure — Contango/Backwardation Gauge & 2-Step Sniper Lights
+   ========================================================================== */
+
+.vix-gauge-scale {
+  position: relative;
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 0%,
+    var(--bg-subtle) 50%,
+    var(--state-watch-bg) 50%,
+    var(--state-watch-bg) 58.3%,
+    var(--state-armed-bg) 58.3%,
+    var(--state-armed-bg) 100%
+  );
+  margin: 10px 0 6px;
+}
+
+.vix-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--border-active);
+}
+
+.vix-compare-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vix-sniper-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sniper-light {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  opacity: 0.65;
+}
+
+.sniper-light.is-lit-armed {
+  opacity: 1;
+  border: 2px solid var(--state-armed-fg);
+  background: var(--state-armed-bg);
+}
+
+.sniper-light.is-lit-buy {
+  opacity: 1;
+  border: 2px solid var(--state-bottom-fg);
+  background: var(--state-bottom-bg);
+}
+
+.sniper-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.sniper-light.is-lit-armed .sniper-title {
+  color: var(--state-armed-fg);
+}
+
+.sniper-light.is-lit-buy .sniper-title {
+  color: var(--state-bottom-fg);
+}
+
+.sniper-detail {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+.vix-hit-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* ==========================================================================
+   #5 Fed Net Liquidity — Plumbing Formula Deck
+   ========================================================================== */
+
+.liq-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.12fr);
+  align-items: stretch;
+  gap: 8px;
+}
+
+.liq-card {
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.liq-card-result {
+  background: var(--bg-subtle);
+  border-color: var(--border-active);
+}
+
+.liq-op {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.liq-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.liq-val {
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.liq-deltas {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+  padding-top: 5px;
+  border-top: 1px dashed var(--border-hairline);
+}
+
+.liq-delta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.flow-tag {
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.flow-inject {
+  color: var(--state-bottom-fg);
+  background: var(--state-bottom-bg);
+}
+
+.flow-drain {
+  color: var(--state-top-fg);
+  background: var(--state-top-bg);
+}
+
+.flow-flat {
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+}
+
+/* ==========================================================================
+   #6 FINRA Margin Debt — Dual Gauges (Margin/GDP + YoY Rollover)
+   ========================================================================== */
+
+.margin-track-wrap {
+  position: relative;
+  padding: 26px 0 6px;
+}
+
+.margin-prior-tick {
+  position: absolute;
+  top: 6px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.margin-prior-tick.is-staggered {
+  top: -6px;
+}
+
+.margin-prior-tick.is-staggered .margin-prior-pin {
+  height: 28px;
+}
+
+.margin-prior-label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.margin-prior-pin {
+  width: 1px;
+  height: 16px;
+  background: var(--border-strong);
+}
+
+.margin-yoy-track {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: linear-gradient(
+    90deg,
+    var(--state-bottom-bg) 0%,
+    var(--state-bottom-bg) 19.2%,
+    var(--bg-subtle) 19.2%,
+    var(--bg-subtle) 69.2%,
+    var(--state-top-bg) 69.2%,
+    var(--state-top-bg) 100%
+  );
+}
+
+.margin-rollover-box {
+  margin-top: 10px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+}
+
+.margin-rollover-box.is-alert {
+  background: var(--state-top-bg);
+  border-color: var(--state-top-border);
+  color: var(--state-top-fg);
+}
+
+.margin-arrow-chain {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Responsive Adjustments for Bespoke Widgets
+   ========================================================================== */
+
+@media (max-width: 1120px) {
+  .liq-deck {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .liq-op {
+    display: none;
+  }
+  .yc-chips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .widget-grid-2,
+  .widget-grid-asymm {
+    grid-template-columns: 1fr;
+  }
+  .ecy-equation-row {
+    grid-template-columns: 1fr;
+  }
+  .ecy-op {
+    display: none;
+  }
+  .yc-stepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vix-hit-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .meter-scale-labels {
+    font-size: 0.65rem;
+    gap: 4px 8px;
+  }
+  .yc-stepper,
+  .yc-chips,
+  .oas-radar-grid,
+  .vix-sniper-steps,
+  .liq-deck {
+    grid-template-columns: 1fr;
+  }
+}

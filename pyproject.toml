@@ -1,0 +1,8 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-m 'not live and not browser'"
+markers = [
+    "live: tests that access live public network endpoints",
+    "browser: headless browser smoke tests",
+]

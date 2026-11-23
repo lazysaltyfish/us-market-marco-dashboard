@@ -1,0 +1,65 @@
+indicator_id: 1-shiller-ecy
+event_ids:
+  - dotcom_top
+  - gfc_bottom
+  - bottom_2011
+  - covid_bottom
+  - peak_2021
+  - bottom_2022
+guide:
+  what_zh: "席勒周期调整市盈率（CAPE）用当前股价除以过去 10 年经 CPI 通胀调整后的平均每股盈利以熨平经济周期；席勒超额收益率（ECY = 1/CAPE − 10Y 实际利率）进一步扣除无风险真实利率，衡量股票相对长久期美债的真实超额回报安全垫。"
+  why_zh: "单纯看市盈率容易忽略利率地心引力：当 10 年期实际利率接近零甚至为负时，30 倍以上 CAPE 仍具备正股债溢价；但当高 CAPE 遭遇高实际利率时，ECY 被压缩至 1.5% 以下，股市相对国债失去吸引力，历史后续 10 年真实年化回报率显著走低。"
+  how_zh:
+    - "ECY < 1.5% 进入【泡沫极值·股不如债】逃顶警戒区：股票风险补偿极薄，任何盈利不及预期或利率再上行都易引发杀估值，应降低权益风险敞口。"
+    - "ECY ≥ 5.0% 进入【世代级买点区】：历史实证后续 10 年标普年化真实回报率中枢显著领先，适合战略性重仓配置。"
+    - "利用下窗格拆解驱动因子：判断 ECY 收窄究竟来自股价透支（CAPE 飙升）还是利率施压（10Y 实际利率跳升），并可叠加 TIPS 实际收益率口径交叉观察。"
+  blind_spots_zh:
+    - "月频平滑滞后性：Shiller 数据按月度平均收盘价计算，急跌闪崩（如 2020 年 3 月下旬）的盘中极端便宜瞬间会被全月均值平滑掉，导致月度 ECY 未必触及 5% 红线。"
+    - "最新月份多为月中初值（Partial Month，CPI 含估算），且十年滚动盈利包含历史特殊年份（如 2008 年金融业巨亏），需关注图表初值标注提示。"
+    - "会计准则变更与美股大规模股票回购趋势会使现代 CAPE 中枢略高于百年前均值，建议同时参考 1990 年以来分位数窗口。"
+current_note_zh: ""
+reviews:
+  - event_id: dotcom_top
+    date: "2000-01-01"
+    signal_type: top_escape
+    headline_zh: "科网泡沫极限“股不如债”：ECY 跌入负值 {{value}}%"
+    body_zh: "世纪之交美股估值达到历史极值，Shiller CAPE 高达 {{metric:cape}} 倍，同时 10 年期实际利率处于 {{metric:real10}}% 高位，两者挤压出 {{value}}% 的极端负超额收益率（历史分位第 {{pct}}%）；当时标普收于 {{spx_close}}，随后陷入漫长熊市，此后 24 个月累计下跌 {{spx_fwd_24m}}%。"
+    tags: ["科网顶", "负股权溢价", "高利率杀估值"]
+    user_notes_zh:
+      - "经典教训：高估值叠加高实际利率是权益资产最致命的组合，当买入无风险美债的真实回报高于股票盈利收益率时，泡沫破裂只是时间问题。"
+  - event_id: gfc_bottom
+    date: "2009-03-01"
+    signal_type: bottom_fish
+    headline_zh: "次贷大底罕见高安全垫：ECY 飙升至 {{value}}%"
+    body_zh: "2009 年 3 月美股深度出清，CAPE 压缩至 {{metric:cape}} 倍，实际利率回落至 {{metric:real10}}%，席勒 ECY 一举跃升至 {{value}}% 的世代级买点区；当时标普点位 {{spx_close}}，此后 12 个月强劲反弹 {{spx_fwd_12m}}%，24 个月累计上涨 {{spx_fwd_24m}}%。"
+    tags: ["世代买点", "次贷出清", "高安全垫"]
+    user_notes_zh: []
+  - event_id: bottom_2011
+    date: "2011-09-01"
+    signal_type: bottom_fish
+    headline_zh: "美债降级与欧债恐慌再现击球区：ECY 升至 {{value}}%"
+    body_zh: "2011 年下半年欧美债务危机发酵引发恐慌抛售，避险资金把长端利率压低（实际利率 {{metric:real10}}%），CAPE 回落至 {{metric:cape}} 倍，推动 ECY 突破世代买点门槛至 {{value}}%；当日标普 {{spx_close}}，此后 12 个月上涨 {{spx_fwd_12m}}%，24 个月上涨 {{spx_fwd_24m}}%。"
+    tags: ["欧债冲击", "低利率买点", "安全垫扩张"]
+    user_notes_zh: []
+  - event_id: covid_bottom
+    date: "2020-03-01"
+    signal_type: lesson
+    headline_zh: "新冠熔断复盘：月频平滑下 ECY 达 {{value}}% 即构筑深坑"
+    body_zh: "2020 年 3 月疫情引发史无前例的流动性踩踏，但因 Shiller 采用全月均价且美联储月末极速救市，月度 CAPE 为 {{metric:cape}} 倍、ECY 停在 {{value}}% 略低于世代买点线；尽管未触发绝对红线，配合日频 VIX 与 OAS 仍能锁定底部，此后 12 个月标普暴涨 {{spx_fwd_12m}}%。"
+    tags: ["月频盲区", "新冠闪崩", "高频互补"]
+    user_notes_zh:
+      - "实操要点：面对单月暴跌 30% 级别的闪电危机，切忌机械等待月频估值触及死门槛，应立刻切换到 #3 高收益债 OAS 与 #4 VIX 期限结构捕捉右侧买点。"
+  - event_id: peak_2021
+    date: "2021-11-01"
+    signal_type: watch_warning
+    headline_zh: "低实际利率遮蔽下的高估值：CAPE {{metric:cape}} 倍与 ECY {{value}}%"
+    body_zh: "2021 年末 CAPE 已冲至 {{metric:cape}} 倍高位，但由于通胀回升叠加名义利率受压，10 年实际利率低至 {{metric:real10}}%，令 ECY 表面仍维持在 {{value}}% 的温和水平；一旦美联储启动加息推升实际利率，估值脆弱性瞬间暴露，此后 12 个月标普回撤 {{spx_fwd_12m}}%。"
+    tags: ["利率拐点", "分母风险", "估值脆弱性"]
+    user_notes_zh: []
+  - event_id: null
+    date: "2026-11-01"
+    signal_type: top_escape
+    headline_zh: "当期高 CAPE 与正实际利率双压：ECY 仅剩 {{value}}%"
+    body_zh: "截至 {{date}}（初值），CAPE 处于 {{metric:cape}} 倍历史高位，而 10 年期实际利率维持在 {{metric:real10}}%，双重挤压令 ECY 收窄至 {{value}}%（历史分位第 {{pct}}%），进入低赔率警戒带；当前标普 {{spx_close}}，权益相对国债的长期安全垫极为单薄。"
+    tags: ["高危预警", "双因子挤压", "低赔率"]
+    user_notes_zh: []

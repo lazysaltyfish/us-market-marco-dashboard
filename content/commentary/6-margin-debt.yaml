@@ -1,0 +1,65 @@
+indicator_id: 6-margin-debt
+event_ids:
+  - dotcom_top
+  - dotcom_bottom
+  - gfc_top
+  - gfc_bottom
+  - peak_2021
+  - bottom_2022
+guide:
+  what_zh: "FINRA 融资融券杠杆率追踪美国券商客户证券保证金账户借入余额（Debit Balances），通过【结构水位：融资余额 / 名义 GDP (%)】与【动量同比：Margin Debt YoY (%)】双维度，衡量场内真金白银借钱买股的投机狂热与去杠杆出清程度。"
+  why_zh: "估值贵本身未必立刻跌，因为只要增量杠杆资金源源不断入场就能推升泡沫；但一旦场内借钱买股的同比增速在冲破 +40% 狂热红线后失去后继资金、高位拐头跌回 +30% 以下，边际买盘枯竭叠加高杠杆脆弱性，历史上精准对应 2000、2007、2021 三大世纪顶部。反之，熊市中融资同比深度跌破 −25% 意味着投机杠杆出清，孕育高胜率底部。"
+  how_zh:
+    - "逃顶拐头纪律：当融资余额同比突破 +40% 进入狂热警戒后，紧盯动量钝化；一旦由狂热峰值回落跌破 +30%（ROLLOVER 确认），果断降低进攻仓位与杠杆敞口。"
+    - "抄底去杠杆纪律：熊市中融资同比跌破 −25% 表明场内强制平仓与去杠杆已达深度出清区间，配合 #3 OAS 与估值指标可逐步左侧/右侧分批吸纳。"
+    - "对照上窗格 Margin/GDP 与 2000、2007、2021 历次历史顶部标尺，判断当前全市场结构性杠杆的绝对承载压力。"
+  blind_spots_zh:
+    - "月频发布滞后约两至三周（例如 10 月数据于 11 月中旬公布），属于中长周期逃顶/出清确认尺，不适合捕捉单周级急跌。"
+    - "仅统计传统券商证券保证金账户（Debit Balances），未覆盖期权隐含杠杆、杠杆 ETF、主经纪商（Prime Brokerage）衍生品互换与加密货币抵押融资，现代真实广义杠杆可能高于表面读数。"
+    - "1998 年与 2010 年早期复苏期也曾因低基数或牛市中段短暂冲破 +40% 后回落，需结合 #0 巴菲特指标与 #1 席勒 ECY 区分“牛市初期低估值扩张”与“牛市末期高估值泡沫拐头”。"
+current_note_zh: ""
+reviews:
+  - event_id: dotcom_top
+    date: "2000-10-01"
+    signal_type: top_escape
+    headline_zh: "科网泡沫杠杆拐头确认：融资同比自狂热高点回落至 {{value}}%"
+    body_zh: "科网牛市冲顶期融资同比一度飙破八成；至 {{date}} 增量杠杆彻底衰竭，当月融资余额占 GDP 仍处 {{metric:margin_gdp}}% 高位，但同比回落跌破逃顶触发线至 {{value}}%，正式拉响场内去杠杆踩踏警报；当月标普 {{spx_close}}，此后 12 个月下跌 {{spx_fwd_12m}}%，24 个月累计重挫 {{spx_fwd_24m}}%。"
+    tags: ["科网逃顶", "杠杆拐头", "买盘枯竭"]
+    user_notes_zh:
+      - "核心规律：泡沫往往并非死于情绪最沸腾的最高增速月，而是死于杠杆增速见顶后无法维持高斜率的拐头瞬间。"
+  - event_id: gfc_top
+    date: "2007-11-01"
+    signal_type: top_escape
+    headline_zh: "次贷前夜融资杠杆拐头离场：同比回落至 {{value}}%"
+    body_zh: "2007 年夏季融资同比冲破狂热红线、杠杆率攀升至高位后动能迅速衰减，{{date}} 融资同比跌回 {{value}}%（当月融资占 GDP 为 {{metric:margin_gdp}}%），与标普 500 历史顶部几乎同步发出逃顶确认；当月标普 {{spx_close}}，此后 12 个月暴跌 {{spx_fwd_12m}}%。"
+    tags: ["次贷大顶", "同步逃顶", "去杠杆前夜"]
+    user_notes_zh: []
+  - event_id: gfc_bottom
+    date: "2009-02-01"
+    signal_type: bottom_fish
+    headline_zh: "次贷深度去杠杆出清：融资同比深探 {{value}}%"
+    body_zh: "经历连续暴跌与大规模追缴保证金强平后，{{date}} 融资余额同比重挫至 {{value}}% 的极端冰点，融资占 GDP 同步压缩回 {{metric:margin_gdp}}%，投机筹码彻底洗净；当月标普 {{spx_close}}，随后开启十年长牛，此后 12 个月大涨 {{spx_fwd_12m}}%，24 个月大幅上涨 {{spx_fwd_24m}}%。"
+    tags: ["去杠杆出清", "世纪大底", "筹码洗净"]
+    user_notes_zh: []
+  - event_id: peak_2021
+    date: "2021-11-01"
+    signal_type: top_escape
+    headline_zh: "放水牛杠杆拐头锁定顶部：余额 {{metric:debit_b}} 十亿美元，同比 {{value}}%"
+    body_zh: "疫情放水推动融资余额膨胀至 {{metric:debit_b}} 十亿美元、占 GDP 达 {{metric:margin_gdp}}%，前期同比突破狂热警戒线后于 {{date}} 回落至 {{value}}% 触发经典逃顶拐头；当月标普 {{spx_close}}，紧接着迎来 2022 年全面杀估值熊市，此后 12 个月标普下跌 {{spx_fwd_12m}}%。"
+    tags: ["放水牛顶", "杠杆拐头", "精准预警"]
+    user_notes_zh: []
+  - event_id: bottom_2022
+    date: "2022-12-01"
+    signal_type: bottom_fish
+    headline_zh: "加息熊市去杠杆出清达标：融资同比跌至 {{value}}%"
+    body_zh: "经历一整年紧缩杀估值后，场内保证金杠杆显著收缩，{{date}} 融资同比深探 {{value}}%（融资占 GDP 回落至 {{metric:margin_gdp}}%），成功触及去杠杆出清买点区；当月标普 {{spx_close}}，此后 12 个月反弹 {{spx_fwd_12m}}%，24 个月大涨 {{spx_fwd_24m}}%。"
+    tags: ["去杠杆底", "加息熊市尾声", "右侧修复"]
+    user_notes_zh: []
+  - event_id: null
+    date: "2026-10-01"
+    signal_type: top_escape
+    headline_zh: "当期杠杆高位冲顶拐头警报：融资余额 {{metric:debit_b}} 十亿美元，同比 {{value}}%"
+    body_zh: "截至 {{date}}，FINRA 融资余额高达 {{metric:debit_b}} 十亿美元，占名义 GDP 达 {{metric:margin_gdp}}%（历史极值高位）；融资同比自年中突破狂热红线的峰值显著回落至 {{value}}%，再度触发与 2000、2007、2021 同款的“冲高拐头”逃顶形态，当月标普 {{spx_close}}，须严防高杠杆环境下的负反馈踩踏。"
+    tags: ["当期逃顶信号", "历史高杠杆", "动能拐头"]
+    user_notes_zh:
+      - "实战警示：当前融资杠杆拐头与 #0 巴菲特指标、#1 席勒 ECY、#2 美债回正形成罕见四重逃顶共振，防御优先级远高于追高博弈。"

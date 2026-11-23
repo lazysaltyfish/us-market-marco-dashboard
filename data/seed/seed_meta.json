@@ -1,0 +1,66 @@
+{
+  "exported_at": "2026-11-23T02:54:40Z",
+  "provisional_dates": {
+    "SHILLER.CAPE": [
+      "2026-10-01",
+      "2026-11-01"
+    ],
+    "SHILLER.CPI": [
+      "2026-10-01",
+      "2026-11-01"
+    ],
+    "SHILLER.ECY": [
+      "2026-10-01",
+      "2026-11-01"
+    ],
+    "SHILLER.GS10": [
+      "2026-10-01",
+      "2026-11-01"
+    ],
+    "SHILLER.P": [
+      "2026-10-01",
+      "2026-11-01"
+    ]
+  },
+  "series_notes": {
+    "SHILLER.CAPE": "Nov price is Nov 12th close\nOct/Nov CPI estimated\nNov GS10 is Nov 12th value",
+    "SHILLER.ECY": "Nov price is Nov 12th close\nOct/Nov CPI estimated\nNov GS10 is Nov 12th value"
+  },
+  "source_status": {
+    "cboe": {
+      "last_sha256": "034fd5e08f9ce5ef806e600a51b28a76a1d85c6ea3ff978a29ca4abc67451a96",
+      "last_success_at": "2026-11-23T02:21:03Z",
+      "last_url": "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX3M_History.csv"
+    },
+    "finra": {
+      "last_sha256": "ce727deff430a8c924b552bff8437f55494b7284d332e2c7fb36ed3aff1e681f",
+      "last_success_at": "2026-11-23T02:21:06Z",
+      "last_url": "https://www.finra.org/sites/default/files/2021-03/margin-statistics.xlsx"
+    },
+    "fred": {
+      "last_sha256": "7d28698513be7460870afa883c2325d3502ddaecd6b1e781ed5f655126341b44",
+      "last_success_at": "2026-11-23T02:21:02Z",
+      "last_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=USREC"
+    },
+    "shiller": {
+      "last_sha256": "89c5c210ae1ddd9b22bd2ad1d732ace653675060babf29891d7bd54526f506d7",
+      "last_success_at": "2026-11-23T02:21:05Z",
+      "last_url": "https://img1.wsimg.com/blobby/go/e5e77e0b-59d1-44d9-ab25-4763ac982e53/downloads/249997aa-1eef-4237-93ec-2d319f7881ab/ie_data.xls?ver=1794837439406"
+    },
+    "stitch": {
+      "last_sha256": null,
+      "last_success_at": "2026-11-23T02:21:09Z",
+      "last_url": null
+    },
+    "wayback": {
+      "last_sha256": "d8506703bd3464bfdad7c56d3b4383ddb542c6897df5cceea7ae6331b0b43b49",
+      "last_success_at": "2026-11-23T02:21:09Z",
+      "last_url": "https://web.archive.org/web/20251104204105id_/https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2"
+    },
+    "yahoo": {
+      "last_sha256": "59417f0fe8889c761141fbfa51e481798b1c6c594e30d6c4c92c5f4704350032",
+      "last_success_at": "2026-11-23T02:21:04Z",
+      "last_url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?period1=0&period2=1795486863&interval=1d&events=history"
+    }
+  }
+}
