@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+import time
 from pathlib import Path
 from typing import Any, Callable
 
@@ -45,6 +46,8 @@ def fetch_all(
 
     # Auto-import seeds on an empty DB so shrinking upstream windows (e.g. FRED HY OAS) never lose history
     if not db.has_any_observations(conn) and seed_manifest.exists():
+        if not from_raw:
+            print("[fetch] Empty DB detected; auto-importing verified data/seed/ baseline...", flush=True)
         import_seeds(conn, seed_dir=base_seed_dir, stitch=False)
 
     if only is not None:
@@ -71,9 +74,14 @@ def fetch_all(
                     "error": None,
                     "file_id": None,
                 }
+                if not from_raw:
+                    print(f"[fetch] -> {source_id:8s} SKIPPED (archive seed present)", flush=True)
                 continue
 
         fetcher = SOURCE_FETCHERS[source_id]
+        t0 = time.monotonic()
+        if not from_raw:
+            print(f"[fetch] -> {source_id:8s} starting...", flush=True)
         try:
             res = fetcher(conn, run_id=run_id, from_raw=from_raw, raw_dir=raw_dir)
             results[source_id] = {
@@ -90,6 +98,15 @@ def fetch_all(
                 "error": str(exc),
                 "file_id": None,
             }
+        if not from_raw:
+            info = results[source_id]
+            elapsed = time.monotonic() - t0
+            err_suffix = f" error={info['error']}" if info.get("error") else ""
+            print(
+                f"[fetch] <- {source_id:8s} {info['status'].upper():12s} "
+                f"rows={info['rows']} ({elapsed:.1f}s){err_suffix}",
+                flush=True,
+            )
 
     statuses = [r["status"] for r in results.values()]
     failed_count = sum(1 for s in statuses if s == "failed")

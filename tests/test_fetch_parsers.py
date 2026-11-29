@@ -19,7 +19,7 @@ from tracker.config import RAW_DIR
 from tracker.fetchers import fetch_all, http_client, raw_store
 from tracker.fetchers.cboe_csv import parse_cboe_csv
 from tracker.fetchers.finra_xlsx import find_xlsx_url, parse_margin_xlsx
-from tracker.fetchers.fred_csv import parse_fred_csv
+from tracker.fetchers.fred_csv import build_fred_api_url, fetch_fred, parse_fred_csv, parse_fred_json
 from tracker.fetchers.shiller_xls import find_xls_url, parse_ie_data
 from tracker.fetchers.treasury import parse_treasury_csv
 from tracker.fetchers.wayback import parse_archived_hy_oas
@@ -383,3 +383,128 @@ def test_from_raw_roundtrip_offline(
     # Regression check (§6.2 #5): --from-raw must preserve snapshot fetched_at, never clobber with wall-clock time
     assert db.get_source_status(empty_db, "cboe")["last_success_at"] == "2026-11-23T02:21:04Z"
     assert db.get_source_status(empty_db, "finra")["last_success_at"] == "2026-11-23T02:21:06Z"
+
+
+def test_http_redact_url_and_fred_json_parser(tmp_db: sqlite3.Connection) -> None:
+    raw_url = build_fred_api_url("GDP", "supersecretfredkey123", min_date="1990-01-01")
+    redacted = http_client.redact_url(raw_url)
+    assert "supersecretfredkey123" not in redacted
+    assert "api_key=REDACTED" in redacted
+    assert "series_id=GDP" in redacted
+    assert "observation_start=1990-01-01" in redacted
+
+    # Non-sensitive URLs remain unchanged
+    plain = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDP"
+    assert http_client.redact_url(plain) == plain
+
+    rows = db.read_series(tmp_db, "FRED.T10Y2Y")[-10:]
+    payload = {
+        "count": len(rows) + 2,
+        "limit": 100000,
+        "observations": [
+            {"date": "2026-11-11", "value": "."},
+            {"date": "2026-11-12", "value": ""},
+            *[{"date": d, "value": str(v)} for d, v in rows],
+        ],
+    }
+    assert parse_fred_json(json.dumps(payload).encode("utf-8")) == rows
+    assert parse_fred_json(payload, min_date=rows[5][0]) == rows[5:]
+
+    with pytest.raises(ValueError, match="FRED API error"):
+        parse_fred_json({"error_code": 400, "error_message": "Bad Request"})
+    with pytest.raises(ValueError, match="Truncated FRED JSON"):
+        parse_fred_json({"count": 100005, "limit": 100000, "observations": [{"date": "2026-01-01", "value": "1.0"}]})
+
+
+def test_fetch_fred_api_mode_redacts_secret_and_from_raw_roundtrip(
+    tmp_path: Path,
+    tmp_db: sqlite3.Connection,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    secret_key = "test_fred_secret_987654321"
+    gdp_rows = db.read_series(tmp_db, "FRED.GDP")[-5:]
+    api_body = json.dumps(
+        {
+            "count": len(gdp_rows),
+            "limit": 100000,
+            "observations": [{"date": d, "value": str(v)} for d, v in gdp_rows],
+        }
+    ).encode("utf-8")
+
+    seen_urls: list[str] = []
+
+    def fake_get(url: str, **kwargs: Any) -> http_client.FetchResponse:
+        seen_urls.append(url)
+        assert kwargs.get("expect") == "json"
+        return http_client.FetchResponse(
+            url=http_client.redact_url(url),
+            status_code=200,
+            content=api_body,
+            headers={"content-type": "application/json"},
+        )
+
+    monkeypatch.setattr(http_client, "get", fake_get)
+
+    raw_dir = tmp_path / "raw"
+    db_file = tmp_path / "api_test.sqlite3"
+    conn = db.connect(db_file)
+    try:
+        res = fetch_fred(conn, raw_dir=raw_dir, sleep_s=0, series_ids=["GDP"], api_key=secret_key)
+        assert res["status"] == "ok"
+        assert res["rows"] == len(gdp_rows)
+        assert len(seen_urls) == 1
+        assert f"api_key={secret_key}" in seen_urls[0]
+
+        # Secret must NEVER leak to stdout, SQLite raw_files, source_status, or latest.meta.json
+        captured = capsys.readouterr()
+        assert secret_key not in captured.out and secret_key not in captured.err
+
+        rf_url = conn.execute("SELECT url FROM raw_files ORDER BY file_id DESC LIMIT 1").fetchone()[0]
+        assert secret_key not in rf_url and "api_key=REDACTED" in rf_url
+
+        st = db.get_source_status(conn, "fred")
+        assert st is not None and secret_key not in (st["last_url"] or "")
+
+        meta_text = (raw_dir / "fred" / "GDP" / "latest.meta.json").read_text(encoding="utf-8")
+        assert secret_key not in meta_text and "api_key=REDACTED" in meta_text
+    finally:
+        conn.close()
+
+    # Verify offline --from-raw loads the saved latest.json snapshot cleanly
+    conn2 = db.connect(tmp_path / "api_from_raw.sqlite3")
+    try:
+        res2 = fetch_fred(conn2, from_raw=True, raw_dir=raw_dir, sleep_s=0, series_ids=["GDP"])
+        assert res2["status"] == "ok"
+        assert db.read_series(conn2, "FRED.GDP") == gdp_rows
+    finally:
+        conn2.close()
+
+
+def test_fetch_fred_fail_fast_after_consecutive_timeouts(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+
+    def always_timeout(url: str, **kwargs: Any) -> http_client.FetchResponse:
+        calls.append(url)
+        raise http_client.FetchError(f"[fred] Transport/timeout error for {url}: timed out")
+
+    monkeypatch.setattr(http_client, "get", always_timeout)
+
+    conn = db.connect(tmp_path / "failfast.sqlite3")
+    try:
+        res = fetch_fred(
+            conn,
+            raw_dir=tmp_path / "raw",
+            sleep_s=0,
+            series_ids=["GDP", "DGS10", "DGS2", "T10Y2Y", "WALCL"],
+            api_key="",
+            max_consecutive_transport_errors=2,
+        )
+        assert res["status"] == "failed"
+        assert len(calls) == 2
+        assert "aborted remaining 3 FRED series" in (res["error"] or "")
+    finally:
+        conn.close()

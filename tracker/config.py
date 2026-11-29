@@ -2,8 +2,27 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
+
+
+def _env_float(name: str, default: float) -> float:
+    raw = os.environ.get(name, "").strip()
+    return float(raw) if raw else default
+
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.environ.get(name, "").strip()
+    return int(raw) if raw else default
+
+
+def _env_backoff(name: str, default: tuple[float, ...]) -> tuple[float, ...]:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    return tuple(float(part.strip()) for part in raw.split(",") if part.strip())
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
@@ -16,11 +35,13 @@ CONTENT_DIR = ROOT / "content"
 SCHEMA_DIR = ROOT / "schemas"
 
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) us-market-tracker/1.0"
-HTTP_TIMEOUT = 60
-HTTP_RETRIES = 3
-HTTP_BACKOFF = (2, 5, 15)
+HTTP_CONNECT_TIMEOUT = _env_float("TRACKER_HTTP_CONNECT_TIMEOUT", 15.0)
+HTTP_TIMEOUT = _env_float("TRACKER_HTTP_TIMEOUT", 30.0)
+HTTP_RETRIES = _env_int("TRACKER_HTTP_RETRIES", 2)
+HTTP_BACKOFF = _env_backoff("TRACKER_HTTP_BACKOFF", (2.0, 5.0))
 
 FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
+FRED_API_OBS_URL = "https://api.stlouisfed.org/fred/series/observations"
 FRED_PAGE_URL = "https://fred.stlouisfed.org/series/{series}"
 WAYBACK_HY_OAS_URL = (
     "https://web.archive.org/web/20251104204105id_/"

@@ -4,12 +4,49 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import time
 from dataclasses import dataclass
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import httpx
 
-from tracker.config import HTTP_BACKOFF, HTTP_RETRIES, HTTP_TIMEOUT, USER_AGENT
+from tracker.config import (
+    HTTP_BACKOFF,
+    HTTP_CONNECT_TIMEOUT,
+    HTTP_RETRIES,
+    HTTP_TIMEOUT,
+    USER_AGENT,
+)
+
+_SENSITIVE_QUERY_KEYS = frozenset({"api_key", "apikey", "token", "key", "secret", "access_token"})
+_SENSITIVE_INLINE_RE = re.compile(r"(?i)([?&](?:api_key|apikey|token|key|secret|access_token)=)[^&\s'\"]+")
+
+
+def redact_url(url: str) -> str:
+    """Redact sensitive query parameters (e.g. api_key) before logging or storing URLs."""
+    if not url or "?" not in url:
+        return url
+    try:
+        parts = urlsplit(url)
+        pairs = parse_qsl(parts.query, keep_blank_values=True)
+        changed = False
+        redacted: list[tuple[str, str]] = []
+        for k, v in pairs:
+            if k.lower() in _SENSITIVE_QUERY_KEYS and v:
+                redacted.append((k, "REDACTED"))
+                changed = True
+            else:
+                redacted.append((k, v))
+        if not changed:
+            return url
+        return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(redacted), parts.fragment))
+    except Exception:
+        return _SENSITIVE_INLINE_RE.sub(r"\1REDACTED", url)
+
+
+def _redact_text(text: str) -> str:
+    return _SENSITIVE_INLINE_RE.sub(r"\1REDACTED", text)
 
 
 class FetchError(Exception):
@@ -87,6 +124,11 @@ def _is_retryable_status(status_code: int) -> bool:
     return status_code == 429 or 500 <= status_code <= 599
 
 
+def make_timeout(timeout: float = HTTP_TIMEOUT, connect_timeout: float = HTTP_CONNECT_TIMEOUT) -> httpx.Timeout:
+    """Build an httpx.Timeout with an explicit bounded connect timeout."""
+    return httpx.Timeout(timeout, connect=min(connect_timeout, timeout))
+
+
 def get(
     url: str,
     *,
@@ -96,6 +138,7 @@ def get(
     etag: str | None = None,
     last_modified: str | None = None,
     timeout: float = HTTP_TIMEOUT,
+    connect_timeout: float = HTTP_CONNECT_TIMEOUT,
     retries: int = HTTP_RETRIES,
     backoff: tuple[float, ...] = HTTP_BACKOFF,
     client: httpx.Client | None = None,
@@ -113,13 +156,15 @@ def get(
     yahoo_switched = False
     last_err: Exception | None = None
     owns_client = client is None
-    http = client or httpx.Client(follow_redirects=True, timeout=timeout, headers={"User-Agent": USER_AGENT})
+    httpx_timeout = make_timeout(timeout, connect_timeout)
+    http = client or httpx.Client(follow_redirects=True, timeout=httpx_timeout, headers={"User-Agent": USER_AGENT})
 
     try:
         total_attempts = max(1, retries + 1)
         for attempt in range(total_attempts):
+            safe_url = redact_url(current_url)
             try:
-                resp = http.get(current_url, headers=req_headers)
+                resp = http.get(current_url, headers=req_headers, timeout=httpx_timeout)
             except (httpx.TimeoutException, httpx.TransportError) as exc:
                 last_err = exc
                 if attempt < retries:
@@ -127,11 +172,15 @@ def get(
                     if delay > 0:
                         time.sleep(delay)
                     continue
-                raise FetchError(f"[{source_id}] Transport/timeout error for {current_url}: {exc}") from exc
+                raise FetchError(
+                    f"[{source_id}] Transport/timeout error for {safe_url}: {_redact_text(str(exc))}"
+                ) from exc
+
+            safe_resp_url = redact_url(str(resp.url))
 
             if resp.status_code == 304:
                 return NotModified(
-                    url=str(resp.url),
+                    url=safe_resp_url,
                     status_code=304,
                     etag=resp.headers.get("etag") or etag,
                     last_modified=resp.headers.get("last-modified") or last_modified,
@@ -147,7 +196,7 @@ def get(
                     continue
 
             if _is_retryable_status(resp.status_code):
-                last_err = FetchError(f"[{source_id}] HTTP {resp.status_code} for {current_url}")
+                last_err = FetchError(f"[{source_id}] HTTP {resp.status_code} for {safe_url}")
                 if attempt < retries:
                     delay = backoff[min(attempt, len(backoff) - 1)] if backoff else 0
                     if delay > 0:
@@ -156,13 +205,13 @@ def get(
                 raise last_err
 
             if resp.status_code != 200:
-                raise FetchError(f"[{source_id}] HTTP {resp.status_code} for {current_url}")
+                raise FetchError(f"[{source_id}] HTTP {resp.status_code} for {safe_url}")
 
             body = resp.content
-            validate_content(body, expect=expect, url=str(resp.url))
+            validate_content(body, expect=expect, url=safe_resp_url)
             resp_headers = {k.lower(): v for k, v in resp.headers.items()}
             return FetchResponse(
-                url=str(resp.url),
+                url=safe_resp_url,
                 status_code=resp.status_code,
                 content=body,
                 headers=resp_headers,
@@ -170,7 +219,9 @@ def get(
                 last_modified=resp_headers.get("last-modified"),
             )
 
-        raise FetchError(f"[{source_id}] Exhausted retries for {current_url}: {last_err}")
+        raise FetchError(
+            f"[{source_id}] Exhausted retries for {redact_url(current_url)}: {_redact_text(str(last_err))}"
+        )
     finally:
         if owns_client:
             http.close()

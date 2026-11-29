@@ -165,6 +165,7 @@ WantedBy=timers.target
 - **仓库 Secrets 配置**（GitHub `Settings → Secrets and variables → Actions`）：
   - `CLOUDFLARE_API_TOKEN`：具备 Workers 写权限的 API Token（首次创建 Worker 需 Workers product `Admin`，后续可缩权至该 Worker 的 `Editor`）。
   - `CLOUDFLARE_ACCOUNT_ID`：Cloudflare 账号 ID。
+  - `FRED_API_KEY`（推荐）：免费 FRED 官方 API Key；配置后自动走 `api.stlouisfed.org` 官方 JSON 接口，避免 `fredgraph.csv` 在云机房 IP 上触发 Akamai 限流或挂起（未配置时自动回退至 `fredgraph.csv`）。
 - **本地手动部署**（需 Node.js ≥ 22.18 与 `npm i -g cf`）：
   ```bash
   cf deploy ./dist --dry-run   # 免登录本地预检
