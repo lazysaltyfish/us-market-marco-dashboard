@@ -156,7 +156,22 @@ WantedBy=timers.target
 
 所有 HTML/JS/CSS 引用均采用相对路径（`./assets/...`、`./data/...`），支持根路径 `/` 与任意子目录部署。构建产物自动包含 `dist/_headers`（严格 CSP + 边缘缓存策略）与 `dist/robots.txt`。
 
-### 1. Cloudflare Pages
+### 1. Cloudflare Workers Static Assets + GitHub Actions（推荐）
+
+仓库已内置 [cloudflare.config.ts](cloudflare.config.ts)（Worker 名称：`us-market-marco-dashboard`）与 [.github/workflows/deploy.yml](.github/workflows/deploy.yml)，通过 Cloudflare 官方 `cf` CLI 部署纯静态 `dist/`：
+
+- **自动化触发**：推送到 `main`、每个美股交易日收盘后（周二至周六 `01:30 UTC`）定时运行，或手动触发 `workflow_dispatch`。
+- **门禁保护**：每次运行先执行 `pytest` 与 `G1–G8` 数据校验门禁，校验失败自动中止而不覆盖线上站点；PR 上仅跑离线构建与 `cf deploy ./dist --dry-run`。
+- **仓库 Secrets 配置**（GitHub `Settings → Secrets and variables → Actions`）：
+  - `CLOUDFLARE_API_TOKEN`：具备 Workers 写权限的 API Token（首次创建 Worker 需 Workers product `Admin`，后续可缩权至该 Worker 的 `Editor`）。
+  - `CLOUDFLARE_ACCOUNT_ID`：Cloudflare 账号 ID。
+- **本地手动部署**（需 Node.js ≥ 22.18 与 `npm i -g cf`）：
+  ```bash
+  cf deploy ./dist --dry-run   # 免登录本地预检
+  cf deploy ./dist             # 发布到 Cloudflare Workers Static Assets
+  ```
+
+### 2. Cloudflare Pages（备选）
 
 - **方式 A（Dashboard 直连静态产物）**：构建命令留空，输出目录填 `dist`。
 - **方式 B（CLI 推送）**：
@@ -164,17 +179,6 @@ WantedBy=timers.target
   wrangler pages deploy dist --project-name us-market-tracker
   ```
   或在定时脚本中设置环境变量 `CF_PAGES_PROJECT=us-market-tracker ./scripts/daily_refresh.sh`。
-
-### 2. Cloudflare Workers Static Assets
-
-在 `wrangler.toml` 中声明纯静态目录：
-```toml
-name = "us-market-tracker"
-compatibility_date = "2026-01-01"
-
-[assets]
-directory = "./dist"
-```
 
 ### 3. Nginx 静态托管（支持根域名或子路径 `/macro/`）
 
