@@ -1240,23 +1240,6 @@ a:hover {
   border: 1px dashed var(--border-hairline);
 }
 
-.reviews-hint {
-  margin-top: 14px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--border-hairline);
-  font-size: 0.76rem;
-  color: var(--text-muted);
-}
-
-.reviews-hint code {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  padding: 1px 5px;
-  border-radius: 3px;
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
-}
-
 /* ==========================================================================
    Footer
    ========================================================================== */

@@ -506,15 +506,6 @@
 
     drawCards();
 
-    // Maintenance hint (frontend-plan §5.3)
-    var hint = el("div", "reviews-hint");
-    hint.appendChild(document.createTextNode("复盘数据源于 "));
-    hint.appendChild(el("code", "", "content/commentary/" + payload.id + ".yaml"));
-    hint.appendChild(document.createTextNode("，编辑保存后运行 "));
-    hint.appendChild(el("code", "", "python3 -m tracker build --offline"));
-    hint.appendChild(document.createTextNode(" 即可离线更新。"));
-    container.appendChild(hint);
-
     _reviewCtrl = {
       highlight: function (eventId, isoDate) {
         if (activeFilter !== "all") {

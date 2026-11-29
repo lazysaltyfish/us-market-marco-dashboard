@@ -432,7 +432,7 @@
       )
     );
     row1.appendChild(
-      el("span", "", "100% 公开权威数据源（FRED / Shiller / CBOE / FINRA / Yahoo）· 纯静态零外联运行")
+      el("span", "", "100% 公开权威数据源（FRED / Shiller / CBOE / FINRA / Yahoo）")
     );
     dom.footer.appendChild(row1);
   }
